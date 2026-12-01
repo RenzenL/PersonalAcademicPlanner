@@ -5,20 +5,13 @@ import {
   ClassSchedule,
   Course,
   SpacedRepetitionCard,
-<<<<<<< HEAD
   StudyLog,
-=======
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   TaskBlock,
   TaskStatus,
   TimeSlot,
 } from '../types/academic';
 import { useAcademicStore } from '../store/useAcademicStore';
-<<<<<<< HEAD
 import { getTodayDateKey, toDateKey } from '../utils/dateUtils';
-=======
-import { getTodayDateKey } from '../utils/dateUtils';
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 import { BookOpen, CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Checkbox, Dot, ModalShell } from './ui';
 
@@ -43,6 +36,7 @@ export const TaskBlockModal: React.FC<TaskModalProps> = ({
   const courses = useAcademicStore((s) => s.courses);
   const anchorEvents = useAcademicStore((s) => s.anchorEvents);
   const taskBlocks = useAcademicStore((s) => s.taskBlocks);
+  const selectedCourseFilter = useAcademicStore((s) => s.selectedCourseFilter);
   const addTaskBlock = useAcademicStore((s) => s.addTaskBlock);
   const updateTaskBlock = useAcademicStore((s) => s.updateTaskBlock);
   const deleteTaskBlock = useAcademicStore((s) => s.deleteTaskBlock);
@@ -60,13 +54,16 @@ export const TaskBlockModal: React.FC<TaskModalProps> = ({
   const [status, setStatus] = useState<TaskStatus>('TODO');
 
   useEffect(() => {
+    if (!isOpen) return;
     if (editingTask) {
       setTitle(editingTask.title);
       setCourseId(editingTask.courseId || '');
       setAnchorId(editingTask.anchorId || '');
       setEstimatedMinutes(editingTask.estimatedMinutes);
       setIsBacklog(editingTask.scheduledDate === null);
-      setScheduledDate(editingTask.scheduledDate || getTodayDateKey());
+      setScheduledDate(
+        editingTask.scheduledDate ? toDateKey(editingTask.scheduledDate) : getTodayDateKey()
+      );
       setTimeSlot(editingTask.timeSlot);
       setDependencyId(editingTask.dependencyId || '');
       setIsBuffer(editingTask.isBuffer);
@@ -74,18 +71,20 @@ export const TaskBlockModal: React.FC<TaskModalProps> = ({
       setStatus(editingTask.status);
     } else {
       setTitle('');
-      setCourseId(courses[0]?.id || '');
+      setCourseId(
+        selectedCourseFilter !== 'ALL' ? selectedCourseFilter : courses[0]?.id || ''
+      );
       setAnchorId('');
       setEstimatedMinutes(60);
       setIsBacklog(defaultDate === null);
-      setScheduledDate(defaultDate || getTodayDateKey());
+      setScheduledDate(defaultDate ? toDateKey(defaultDate) : getTodayDateKey());
       setTimeSlot(defaultSlot);
       setDependencyId('');
       setIsBuffer(false);
       setResourceLink('');
       setStatus('TODO');
     }
-  }, [editingTask, isOpen, defaultDate, defaultSlot, courses]);
+  }, [editingTask, isOpen, defaultDate, defaultSlot, courses, selectedCourseFilter]);
 
   if (!isOpen) return null;
 
@@ -93,12 +92,20 @@ export const TaskBlockModal: React.FC<TaskModalProps> = ({
     e.preventDefault();
     if (!title.trim()) return;
 
+    const normalizedDate = isBacklog
+      ? null
+      : scheduledDate
+      ? toDateKey(scheduledDate)
+      : editingTask?.scheduledDate
+      ? toDateKey(editingTask.scheduledDate)
+      : getTodayDateKey();
+
     const payload = {
       title: title.trim(),
       courseId: courseId || '',
       anchorId: anchorId || undefined,
       estimatedMinutes: Number(estimatedMinutes) || 60,
-      scheduledDate: isBacklog ? null : scheduledDate,
+      scheduledDate: normalizedDate,
       timeSlot,
       dependencyId: dependencyId || undefined,
       isBuffer,
@@ -1325,34 +1332,23 @@ export const ClassScheduleModal: React.FC<ClassScheduleModalProps> = ({
  * ========================================================================== */
 interface StudyLogModalProps {
   isOpen: boolean;
-<<<<<<< HEAD
   editingLog?: StudyLog | null;
   defaultCourseId?: string;
   defaultDate?: string;
-=======
-  defaultCourseId?: string;
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   onClose: () => void;
 }
 
 export const StudyLogModal: React.FC<StudyLogModalProps> = ({
   isOpen,
-<<<<<<< HEAD
   editingLog = null,
   defaultCourseId,
   defaultDate,
-=======
-  defaultCourseId,
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   onClose,
 }) => {
   const courses = useAcademicStore((s) => s.courses);
   const addStudyLog = useAcademicStore((s) => s.addStudyLog);
-<<<<<<< HEAD
   const updateStudyLog = useAcademicStore((s) => s.updateStudyLog);
   const deleteStudyLog = useAcademicStore((s) => s.deleteStudyLog);
-=======
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 
   const [mode, setMode] = useState<'COURSE' | 'OUTSIDE'>('OUTSIDE');
   const [courseId, setCourseId] = useState('');
@@ -1362,7 +1358,6 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
-<<<<<<< HEAD
     if (editingLog) {
       const hasCourse = Boolean(
         editingLog.courseId && courses.some((c) => c.id === editingLog.courseId)
@@ -1376,8 +1371,6 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
       return;
     }
 
-=======
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
     if (defaultCourseId) {
       setMode('COURSE');
       setCourseId(defaultCourseId);
@@ -1389,17 +1382,10 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
       setCourseId(courses[0]?.id || '');
     }
     setCustomTopic('');
-<<<<<<< HEAD
     setDate(defaultDate ? toDateKey(defaultDate) : getTodayDateKey());
     setMinutes(45);
     setNotes('');
   }, [isOpen, editingLog, defaultCourseId, defaultDate, courses]);
-=======
-    setDate(getTodayDateKey());
-    setMinutes(45);
-    setNotes('');
-  }, [isOpen, defaultCourseId, courses]);
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 
   if (!isOpen) return null;
 
@@ -1408,17 +1394,12 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
     if (mode === 'OUTSIDE' && !customTopic.trim()) return;
     if (mode === 'COURSE' && !courseId) return;
 
-<<<<<<< HEAD
     const payload = {
-=======
-    addStudyLog({
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
       courseId: mode === 'COURSE' ? courseId : undefined,
       customTopic: mode === 'OUTSIDE' ? customTopic.trim() : undefined,
       date,
       minutes: Number(minutes) || 30,
       notes: notes.trim() || undefined,
-<<<<<<< HEAD
     };
 
     if (editingLog) {
@@ -1429,19 +1410,12 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
         type: 'STUDY',
       });
     }
-=======
-    });
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
     onClose();
   };
 
   return (
     <ModalShell
-<<<<<<< HEAD
       title={editingLog ? 'Edit Activity Log' : 'Log Study Session'}
-=======
-      title="Log Study Session"
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
       subtitle="Record study for a registered course or any topic outside your curriculum"
       width="max-w-md"
       onClose={onClose}
@@ -1533,7 +1507,6 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
           />
         </div>
 
-<<<<<<< HEAD
         <div className="pt-3 border-t border-line flex items-center justify-between">
           {editingLog ? (
             <button
@@ -1558,15 +1531,6 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
               {editingLog ? 'Save Changes' : 'Save Study Log'}
             </button>
           </div>
-=======
-        <div className="pt-3 border-t border-line flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="btn-soft">
-            Cancel
-          </button>
-          <button type="submit" className="btn-solid">
-            Save Study Log
-          </button>
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
         </div>
       </form>
     </ModalShell>

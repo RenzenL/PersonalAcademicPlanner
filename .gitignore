@@ -2,7 +2,3 @@ node_modules/
 dist/
 .env
 .env.*
-<<<<<<< HEAD
-=======
-!.env.example
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b

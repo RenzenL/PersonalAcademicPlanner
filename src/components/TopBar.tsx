@@ -1,6 +1,5 @@
 import React, { useRef } from 'react';
 import {
-  BookOpen,
   CalendarClock,
   Download,
   LayoutGrid,
@@ -20,17 +19,12 @@ import { useAcademicStore } from '../store/useAcademicStore';
 import { diffDays, getTodayDateKey } from '../utils/dateUtils';
 import { evaluateDayDiagnostics } from '../engines/rippleEngine';
 import { formatHours } from './ui';
-<<<<<<< HEAD
-=======
-import { CloudSyncControl } from './CloudSyncControl';
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 
 interface TopBarProps {
   onOpenNewTask: () => void;
   onOpenNewAnchor: () => void;
   onOpenNewCourse: () => void;
   onOpenNewClass: () => void;
-  onOpenNewStudyLog: () => void;
   onOpenCommandPalette: () => void;
 }
 
@@ -39,7 +33,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenNewAnchor,
   onOpenNewCourse,
   onOpenNewClass,
-  onOpenNewStudyLog,
   onOpenCommandPalette,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -180,11 +173,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button onClick={onOpenNewAnchor} className="btn">
           <Plus className="w-3.5 h-3.5" /> Deadline
         </button>
-        <button onClick={onOpenNewTask} className="btn">
+        <button onClick={onOpenNewTask} className="btn-solid">
           <Plus className="w-3.5 h-3.5" /> Task
-        </button>
-        <button onClick={onOpenNewStudyLog} className="btn-solid" title="Log study session (L)">
-          <BookOpen className="w-3.5 h-3.5" /> Log Study
         </button>
 
         <div className="flex items-center seg !p-0.5 ml-1">
@@ -258,10 +248,6 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button onClick={() => fileInputRef.current?.click()} className="icon-btn" title="Import JSON">
           <Upload className="w-4 h-4" />
         </button>
-<<<<<<< HEAD
-=======
-        <CloudSyncControl />
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 
         <button
           onClick={() => setRightPaneCollapsed(!isRightPaneCollapsed)}

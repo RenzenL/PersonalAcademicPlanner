@@ -9,7 +9,6 @@ import {
   Lock,
   Pencil,
   Plus,
-  ScrollText,
   Shield,
   Target,
   Trash2,
@@ -163,11 +162,9 @@ const CalendarDayCell: React.FC<{
   const taskBlocks = useAcademicStore((s) => s.taskBlocks);
   const anchorEvents = useAcademicStore((s) => s.anchorEvents);
   const classSchedules = useAcademicStore((s) => s.classSchedules);
-  const studyLogs = useAcademicStore((s) => s.studyLogs);
   const dailyCapacityMinutes = useAcademicStore((s) => s.dailyCapacityMinutes);
   const selectedCourseFilter = useAcademicStore((s) => s.selectedCourseFilter);
   const setSelectedCalendarDate = useAcademicStore((s) => s.setSelectedCalendarDate);
-  const setInspectedLogDate = useAcademicStore((s) => s.setInspectedLogDate);
   const addTaskBlock = useAcademicStore((s) => s.addTaskBlock);
   const shiftDayColumn = useAcademicStore((s) => s.shiftDayColumn);
 
@@ -183,7 +180,6 @@ const CalendarDayCell: React.FC<{
   const dayClasses = getClassesForDate(cell.dateStr, classSchedules).filter(
     (cls) => selectedCourseFilter === 'ALL' || cls.courseId === selectedCourseFilter
   );
-  const dayLogsCount = studyLogs.filter((l) => toDateKey(l.date) === cell.dateStr).length;
   const canShift = dayTasks.some((t) => t.status !== 'DONE' && !t.isBuffer);
 
   const submit = () => {
@@ -226,22 +222,6 @@ const CalendarDayCell: React.FC<{
           )}
         </div>
         <div className="flex items-center gap-0.5">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCalendarDate(cell.dateStr);
-              setInspectedLogDate(cell.dateStr);
-            }}
-            title={dayLogsCount > 0 ? `See ${dayLogsCount} log(s) for this day` : 'See logs for this day'}
-            className={`p-1 rounded hover:bg-elev transition-opacity ${
-              dayLogsCount > 0
-                ? 'text-info opacity-100'
-                : 'text-muted opacity-0 group-hover:opacity-100'
-            }`}
-          >
-            <ScrollText className="w-3 h-3" />
-          </button>
           <div className="opacity-0 group-hover:opacity-100 flex items-center transition-opacity">
             {canShift && (
               <ActionIcon title="Shift day +1d" onClick={() => shiftDayColumn(cell.dateStr, 1)}>

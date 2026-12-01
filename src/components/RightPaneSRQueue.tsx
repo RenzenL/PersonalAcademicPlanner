@@ -2,29 +2,22 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
-  Check,
-  Clock,
-  Plus,
-  ScrollText,
   Target,
-  Trash2,
 } from 'lucide-react';
 import { useAcademicStore } from '../store/useAcademicStore';
 import { AnchorEvent, TaskBlock } from '../types/academic';
 import { evaluateCourseStudyFreshness } from '../engines/loadAdvisorEngine';
 import { diffDays, formatShortDate, getTodayDateKey, toDateKey } from '../utils/dateUtils';
-import { ActionIcon, Checkbox, Dot } from './ui';
+import { Checkbox, Dot } from './ui';
 
 interface RightPaneProps {
-  onOpenNewStudyLog: (defaultCourseId?: string) => void;
   onEditAnchor: (anchor: AnchorEvent) => void;
   onEditTask: (task: TaskBlock) => void;
 }
 
-type LowerTab = 'BACKLOG' | 'UPCOMING' | 'LOGS';
+type LowerTab = 'BACKLOG' | 'UPCOMING';
 
 export const RightPaneSRQueue: React.FC<RightPaneProps> = ({
-  onOpenNewStudyLog,
   onEditAnchor,
   onEditTask,
 }) => {
@@ -33,8 +26,6 @@ export const RightPaneSRQueue: React.FC<RightPaneProps> = ({
   const taskBlocks = useAcademicStore((s) => s.taskBlocks);
   const studyLogs = useAcademicStore((s) => s.studyLogs);
   const isRightPaneCollapsed = useAcademicStore((s) => s.isRightPaneCollapsed);
-  const addStudyLog = useAcademicStore((s) => s.addStudyLog);
-  const deleteStudyLog = useAcademicStore((s) => s.deleteStudyLog);
   const toggleAnchorCompleted = useAcademicStore((s) => s.toggleAnchorCompleted);
   const toggleTaskStatus = useAcademicStore((s) => s.toggleTaskStatus);
 
@@ -154,20 +145,6 @@ export const RightPaneSRQueue: React.FC<RightPaneProps> = ({
     [anchorEvents, todayKey]
   );
 
-  // 4. Unified Logs grouped by date (one bubble per day, newest day first)
-  const groupedLogsByDay = useMemo(() => {
-    const groups = new Map<string, typeof studyLogs>();
-    for (const log of studyLogs) {
-      const dateKey = toDateKey(log.date);
-      const list = groups.get(dateKey) || [];
-      list.push(log);
-      groups.set(dateKey, list);
-    }
-    return Array.from(groups.entries()).sort(([d1], [d2]) =>
-      d2.localeCompare(d1)
-    );
-  }, [studyLogs]);
-
   if (isRightPaneCollapsed) return null;
 
   return (
@@ -175,12 +152,6 @@ export const RightPaneSRQueue: React.FC<RightPaneProps> = ({
       {/* TOP: SUBJECTS STUDIED (RANKED BY MOST RECENT) */}
       <div className="flex items-center justify-between px-0.5">
         <span className="section-label">Subjects Studied</span>
-        <button
-          onClick={() => onOpenNewStudyLog()}
-          className="pill hover:text-fg hover:border-line-strong"
-        >
-          <Plus className="w-3 h-3" /> log
-        </button>
       </div>
 
       <div className="panel flex-1 min-h-0 flex flex-col overflow-hidden">
@@ -189,7 +160,7 @@ export const RightPaneSRQueue: React.FC<RightPaneProps> = ({
             <div className="h-full min-h-[80px] flex flex-col items-center justify-center text-center px-3 gap-2">
               <BookOpen className="w-5 h-5 text-subtle" />
               <p className="text-xs text-muted">
-                No subjects logged yet. Click a course or + Log to track what you studied.
+                No subjects logged yet. Log study sessions in the Weekly Timeline to track what you studied.
               </p>
             </div>
           ) : (
@@ -236,27 +207,6 @@ export const RightPaneSRQueue: React.FC<RightPaneProps> = ({
                       )}
                     </div>
                   </div>
-                  <button
-                    onClick={() =>
-                      subj.courseId
-                        ? addStudyLog({
-                            courseId: subj.courseId,
-                            date: todayKey,
-                            minutes: 45,
-                            type: 'STUDY',
-                          })
-                        : onOpenNewStudyLog()
-                    }
-                    className="pill hover:text-fg hover:border-line-strong shrink-0"
-                    title="Log 45m study today"
-                  >
-                    {subj.daysSince === 0 ? (
-                      <Check className="w-2.5 h-2.5 text-success" />
-                    ) : (
-                      <Plus className="w-2.5 h-2.5" />
-                    )}
-                    Log
-                  </button>
                 </div>
               );
             })
@@ -264,7 +214,7 @@ export const RightPaneSRQueue: React.FC<RightPaneProps> = ({
         </div>
       </div>
 
-      {/* BOTTOM: UPCOMING EVENTS & AUTO-BACKLOG & DAY LOGS */}
+      {/* BOTTOM: UPCOMING EVENTS & AUTO-BACKLOG */}
       <div className="panel h-[50%] min-h-[240px] flex flex-col overflow-hidden">
         <div className="p-2 border-b border-line shrink-0">
           <div className="seg w-full">
@@ -284,12 +234,6 @@ export const RightPaneSRQueue: React.FC<RightPaneProps> = ({
               className={`seg-item flex-1 ${lowerTab === 'UPCOMING' ? 'is-active' : ''}`}
             >
               Upcoming ({upcomingAnchors.length})
-            </button>
-            <button
-              onClick={() => setLowerTab('LOGS')}
-              className={`seg-item flex-1 ${lowerTab === 'LOGS' ? 'is-active' : ''}`}
-            >
-              Logs ({groupedLogsByDay.length})
             </button>
           </div>
         </div>
@@ -408,84 +352,6 @@ export const RightPaneSRQueue: React.FC<RightPaneProps> = ({
                         <span className={days <= 3 ? 'text-warn' : ''}>
                           {days === 0 ? 'today' : `${days}d`}
                         </span>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </>
-          )}
-
-          {lowerTab === 'LOGS' && (
-            <>
-              <button
-                onClick={() => onOpenNewStudyLog()}
-                className="dashed-add !py-1.5 !text-[11px]"
-              >
-                + Log study / activity
-              </button>
-              {groupedLogsByDay.length === 0 ? (
-                <div className="py-6 text-center text-xs text-muted">
-                  No logs yet. Completing tasks, deadlines, or clicking a course logs here grouped by day.
-                </div>
-              ) : (
-                groupedLogsByDay.map(([dateKey, dayLogs]) => {
-                  const totalMins = dayLogs.reduce((s, l) => s + l.minutes, 0);
-                  return (
-                    <div
-                      key={dateKey}
-                      className="card p-2.5 space-y-2"
-                    >
-                      <div className="flex items-center justify-between border-b border-line pb-1.5">
-                        <span className="font-mono text-[11px] font-semibold text-fg flex items-center gap-1.5">
-                          <ScrollText className="w-3 h-3 text-info" />
-                          {dateKey === todayKey ? 'Today' : formatShortDate(dateKey)}
-                          <span className="text-subtle font-normal">({dateKey})</span>
-                        </span>
-                        <span className="font-mono text-[10px] text-muted flex items-center gap-1">
-                          <Clock className="w-2.5 h-2.5" />
-                          {totalMins}m
-                        </span>
-                      </div>
-                      <div className="space-y-1.5">
-                        {dayLogs.map((log) => {
-                          const course = log.courseId
-                            ? courses.find((c) => c.id === log.courseId)
-                            : undefined;
-                          return (
-                            <div
-                              key={log.id}
-                              className="group flex items-start justify-between gap-2 text-[11px]"
-                            >
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-1.5">
-                                  <Dot
-                                    color={course?.colorHex}
-                                    className="!w-1.5 !h-1.5 shrink-0"
-                                  />
-                                  <span className="font-mono font-medium text-fg truncate">
-                                    {course ? course.code : log.customTopic || 'Activity'}
-                                  </span>
-                                  <span className="font-mono text-[10px] text-subtle">
-                                    {log.minutes}m
-                                  </span>
-                                </div>
-                                {log.notes && (
-                                  <p className="text-muted text-[11px] leading-snug pl-3 mt-0.5">
-                                    {log.notes}
-                                  </p>
-                                )}
-                              </div>
-                              <ActionIcon
-                                title="Delete log"
-                                danger
-                                onClick={() => deleteStudyLog(log.id)}
-                              >
-                                <Trash2 className="w-2.5 h-2.5 opacity-60 group-hover:opacity-100" />
-                              </ActionIcon>
-                            </div>
-                          );
-                        })}
                       </div>
                     </div>
                   );

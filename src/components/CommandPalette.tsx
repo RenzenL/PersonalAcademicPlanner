@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  BookOpen,
   Calendar,
   CalendarClock,
   FastForward,
@@ -21,7 +20,6 @@ interface CommandPaletteProps {
   onOpenNewAnchor: () => void;
   onOpenNewCourse: () => void;
   onOpenNewClass: () => void;
-  onOpenNewStudyLog: () => void;
   onEditTask: (task: TaskBlock) => void;
   onEditAnchor: (anchor: AnchorEvent) => void;
 }
@@ -33,7 +31,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenNewAnchor,
   onOpenNewCourse,
   onOpenNewClass,
-  onOpenNewStudyLog,
   onEditTask,
   onEditAnchor,
 }) => {
@@ -107,17 +104,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         action: () => {
           onClose();
           onOpenNewClass();
-        },
-      },
-      {
-        id: 'act-log-study',
-        category: 'Study Log',
-        label: 'Log Study Session (Course or Outside Topic)',
-        sublabel: 'L',
-        icon: <BookOpen className="w-3.5 h-3.5 text-muted" />,
-        action: () => {
-          onClose();
-          onOpenNewStudyLog();
         },
       },
       {
@@ -231,7 +217,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     onOpenNewAnchor,
     onOpenNewCourse,
     onOpenNewClass,
-    onOpenNewStudyLog,
     onEditAnchor,
     onEditTask,
     rippleMissedTasks,

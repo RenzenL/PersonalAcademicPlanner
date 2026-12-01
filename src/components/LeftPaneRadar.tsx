@@ -1,18 +1,14 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle,
-  BookOpen,
   CalendarClock,
-  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Pencil,
   Plus,
-  ScrollText,
   Sparkles,
   Trash2,
-  X,
 } from 'lucide-react';
 import { useAcademicStore } from '../store/useAcademicStore';
 import { AnchorEvent, ClassSchedule, Course } from '../types/academic';
@@ -35,11 +31,6 @@ interface LeftPaneRadarProps {
   onOpenNewAnchor: () => void;
   onOpenNewClass: () => void;
   onEditClass: (cls: ClassSchedule) => void;
-<<<<<<< HEAD
-  onOpenNewStudyLog: (defaultCourseId?: string, defaultDate?: string) => void;
-=======
-  onOpenNewStudyLog: (defaultCourseId?: string) => void;
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 }
 
 const MINI_WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -51,7 +42,6 @@ export const LeftPaneRadar: React.FC<LeftPaneRadarProps> = ({
   onOpenNewAnchor,
   onOpenNewClass,
   onEditClass,
-  onOpenNewStudyLog,
 }) => {
   const courses = useAcademicStore((s) => s.courses);
   const anchorEvents = useAcademicStore((s) => s.anchorEvents);
@@ -59,13 +49,8 @@ export const LeftPaneRadar: React.FC<LeftPaneRadarProps> = ({
   const srCards = useAcademicStore((s) => s.srCards);
   const classSchedules = useAcademicStore((s) => s.classSchedules);
   const studyLogs = useAcademicStore((s) => s.studyLogs);
-  const addStudyLog = useAcademicStore((s) => s.addStudyLog);
-  const updateStudyLog = useAcademicStore((s) => s.updateStudyLog);
-  const deleteStudyLog = useAcademicStore((s) => s.deleteStudyLog);
   const calendarMonthDate = useAcademicStore((s) => s.calendarMonthDate);
   const selectedCalendarDate = useAcademicStore((s) => s.selectedCalendarDate);
-  const inspectedLogDate = useAcademicStore((s) => s.inspectedLogDate);
-  const setInspectedLogDate = useAcademicStore((s) => s.setInspectedLogDate);
   const selectedCourseFilter = useAcademicStore((s) => s.selectedCourseFilter);
   const selectedAnchorTypeFilter = useAcademicStore((s) => s.selectedAnchorTypeFilter);
   const navigateCalendarMonth = useAcademicStore((s) => s.navigateCalendarMonth);
@@ -78,36 +63,12 @@ export const LeftPaneRadar: React.FC<LeftPaneRadarProps> = ({
   const loadSampleTemplate = useAcademicStore((s) => s.loadSampleTemplate);
 
   const [showMiniCal, setShowMiniCal] = useState(true);
-  const [recentLog, setRecentLog] = useState<{ id: string; code: string } | null>(null);
-  const [recentNote, setRecentNote] = useState('');
 
   const todayKey = getTodayDateKey();
   const miniGrid = getMonthCalendarGrid(calendarMonthDate, todayKey);
 
   const freshnessList = evaluateCourseStudyFreshness(courses, studyLogs, taskBlocks, todayKey);
   const neglectedCourses = freshnessList.filter((f) => f.isNeglected);
-
-  const handleQuickLogCourse = (course: Course) => {
-    const created = addStudyLog({
-      courseId: course.id,
-      date: todayKey,
-      minutes: 45,
-      notes: '',
-      type: 'STUDY',
-    });
-    setRecentLog({ id: created.id, code: course.code });
-    setRecentNote('');
-  };
-
-  const handleSaveRecentNote = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!recentLog) return;
-    if (recentNote.trim()) {
-      updateStudyLog(recentLog.id, { notes: recentNote.trim() });
-    }
-    setRecentLog(null);
-    setRecentNote('');
-  };
 
   const anchors = anchorEvents
     .filter(
@@ -242,16 +203,12 @@ export const LeftPaneRadar: React.FC<LeftPaneRadarProps> = ({
                 {miniGrid.map((cell) => {
                   const hasDeadline = anchorEvents.some((a) => toDateKey(a.dueDate) === cell.dateStr);
                   const hasTasks = taskBlocks.some((t) => t.scheduledDate === cell.dateStr);
-                  const hasLogs = studyLogs.some((l) => toDateKey(l.date) === cell.dateStr);
                   const selected = cell.dateStr === selectedCalendarDate;
                   return (
                     <button
                       key={cell.dateStr}
-                      onClick={() => {
-                        setSelectedCalendarDate(cell.dateStr);
-                        setInspectedLogDate(cell.dateStr);
-                      }}
-                      title={hasLogs ? 'Click to see logs for this day' : 'Select day'}
+                      onClick={() => setSelectedCalendarDate(cell.dateStr)}
+                      title="Select day"
                       className={`relative h-7 rounded-md font-mono text-[11px] transition-colors ${
                         cell.isToday
                           ? 'bg-fg text-app font-semibold'
@@ -263,10 +220,9 @@ export const LeftPaneRadar: React.FC<LeftPaneRadarProps> = ({
                       }`}
                     >
                       {cell.dayNumber}
-                      {(hasDeadline || hasTasks || hasLogs) && (
+                      {(hasDeadline || hasTasks) && (
                         <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 flex gap-0.5">
                           {hasDeadline && <span className="w-1 h-1 rounded-full bg-danger" />}
-                          {hasLogs && <span className="w-1 h-1 rounded-full bg-info" />}
                           {hasTasks && (
                             <span className={`w-1 h-1 rounded-full ${cell.isToday ? 'bg-app' : 'bg-muted'}`} />
                           )}
@@ -279,92 +235,6 @@ export const LeftPaneRadar: React.FC<LeftPaneRadarProps> = ({
             </div>
           )}
         </div>
-
-        {/* Inspected Day Logs Bubble (under calendar on Academic Radar) */}
-        {inspectedLogDate && (
-          <div className="rounded-lg border border-info/40 bg-elev/60 p-2.5 space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold text-fg flex items-center gap-1.5">
-                <ScrollText className="w-3.5 h-3.5 text-info shrink-0" />
-                Logs · {inspectedLogDate === todayKey ? 'Today' : formatShortDate(inspectedLogDate)}
-              </span>
-              <div className="flex items-center gap-1">
-                <button
-<<<<<<< HEAD
-                  onClick={() => onOpenNewStudyLog(undefined, inspectedLogDate)}
-=======
-                  onClick={() => onOpenNewStudyLog()}
->>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
-                  className="font-mono text-[10px] text-info hover:underline"
-                >
-                  + Add
-                </button>
-                <button
-                  onClick={() => setInspectedLogDate(null)}
-                  className="icon-btn"
-                  title="Close day logs"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
-            {(() => {
-              const dayLogs = studyLogs.filter(
-                (l) => toDateKey(l.date) === inspectedLogDate
-              );
-              if (dayLogs.length === 0) {
-                return (
-                  <p className="text-[11px] text-muted">
-                    No study or completion logs recorded on this day.
-                  </p>
-                );
-              }
-              const totalMins = dayLogs.reduce((s, l) => s + l.minutes, 0);
-              return (
-                <div className="space-y-1.5">
-                  <div className="font-mono text-[10px] text-muted">
-                    {dayLogs.length} {dayLogs.length === 1 ? 'entry' : 'entries'} · {totalMins}m total
-                  </div>
-                  {dayLogs.map((log) => {
-                    const c = log.courseId
-                      ? courses.find((cr) => cr.id === log.courseId)
-                      : undefined;
-                    return (
-                      <div
-                        key={log.id}
-                        className="group flex items-start justify-between gap-1.5 text-[11px] border-t border-line/60 pt-1.5"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <Dot color={c?.colorHex} className="!w-1.5 !h-1.5 shrink-0" />
-                            <span className="font-mono font-medium text-fg truncate">
-                              {c ? c.code : log.customTopic || 'Activity'}
-                            </span>
-                            <span className="font-mono text-[10px] text-subtle">
-                              {log.minutes}m
-                            </span>
-                          </div>
-                          {log.notes && (
-                            <p className="text-muted text-[11px] leading-snug pl-3 mt-0.5">
-                              {log.notes}
-                            </p>
-                          )}
-                        </div>
-                        <ActionIcon
-                          title="Delete log"
-                          danger
-                          onClick={() => deleteStudyLog(log.id)}
-                        >
-                          <Trash2 className="w-2.5 h-2.5 opacity-60 group-hover:opacity-100" />
-                        </ActionIcon>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })()}
-          </div>
-        )}
 
         {/* Courses */}
         <div>
@@ -432,65 +302,6 @@ export const LeftPaneRadar: React.FC<LeftPaneRadarProps> = ({
           )}
         </div>
 
-        {/* 1-Click Study Log + Outside Curriculum */}
-        {courses.length > 0 && (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-muted flex items-center gap-1">
-                <BookOpen className="w-3 h-3" /> Quick log today
-              </span>
-              <button
-                onClick={() => onOpenNewStudyLog()}
-                className="font-mono text-[10px] text-muted hover:text-fg transition-colors"
-                title="Log a topic outside your registered courses"
-              >
-                + Outside
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-1">
-              {courses.map((c) => {
-                const loggedToday = studyLogs.some(
-                  (l) => l.courseId === c.id && l.date === todayKey
-                );
-                return (
-                  <button
-                    key={c.id}
-                    onClick={() => handleQuickLogCourse(c)}
-                    title={`Click to log 45m study for ${c.code} today`}
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] border transition-colors ${
-                      loggedToday
-                        ? 'border-success/50 bg-success/10 text-success'
-                        : 'border-line text-muted hover:text-fg hover:border-line-strong'
-                    }`}
-                  >
-                    {loggedToday ? (
-                      <Check className="w-2.5 h-2.5" />
-                    ) : (
-                      <Dot color={c.colorHex} className="!w-1.5 !h-1.5" />
-                    )}
-                    {c.code}
-                  </button>
-                );
-              })}
-            </div>
-
-            {recentLog && (
-              <form onSubmit={handleSaveRecentNote} className="flex gap-1 pt-0.5">
-                <input
-                  value={recentNote}
-                  onChange={(e) => setRecentNote(e.target.value)}
-                  placeholder={`Logged ${recentLog.code}! Optional note (Enter)...`}
-                  autoFocus
-                  className="input !py-1 !text-[11px] flex-1"
-                />
-                <button type="submit" className="btn !py-1 !px-2 !text-[10px]">
-                  Save
-                </button>
-              </form>
-            )}
-          </div>
-        )}
-
         {/* Neglected Subject Auto-Reminders (> 7 days) */}
         {neglectedCourses.length > 0 && (
           <div className="rounded-lg border border-warn/40 bg-warn/10 p-2.5 space-y-1.5">
@@ -507,16 +318,10 @@ export const LeftPaneRadar: React.FC<LeftPaneRadarProps> = ({
                   <div className="flex items-center gap-1.5 min-w-0">
                     <Dot color={f.course.colorHex} className="!w-1.5 !h-1.5" />
                     <span className="font-mono text-fg truncate">{f.course.code}</span>
-                    <span className="font-mono text-[10px] text-muted">
-                      {f.daysSinceStudied !== null ? `${f.daysSinceStudied}d ago` : 'never'}
-                    </span>
                   </div>
-                  <button
-                    onClick={() => handleQuickLogCourse(f.course)}
-                    className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-panel border border-line text-fg hover:border-line-strong shrink-0"
-                  >
-                    Log Today
-                  </button>
+                  <span className="font-mono text-[10px] text-muted shrink-0">
+                    {f.daysSinceStudied !== null ? `${f.daysSinceStudied}d ago` : 'never'}
+                  </span>
                 </div>
               ))}
             </div>

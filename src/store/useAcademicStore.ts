@@ -23,7 +23,7 @@ import {
   createEmptyAcademicData,
   createNotionSampleTemplate,
 } from '../data/seedData';
-import { addDays, addMonths, getTodayDateKey } from '../utils/dateUtils';
+import { addDays, addMonths, getTodayDateKey, toDateKey } from '../utils/dateUtils';
 import {
   executeModularRipple,
   rippleAllMissedTasks,
@@ -57,7 +57,6 @@ export interface AcademicState {
   isRightPaneCollapsed: boolean;
   isLeftPaneCollapsed: boolean;
   theme: ThemeMode;
-  inspectedLogDate: string | null;
 
   // Course & Syllabus Actions
   addCourse: (course: Omit<Course, 'id'>) => Course;
@@ -146,7 +145,6 @@ export interface AcademicState {
   setRightPaneCollapsed: (collapsed: boolean) => void;
   setLeftPaneCollapsed: (collapsed: boolean) => void;
   toggleTheme: () => void;
-  setInspectedLogDate: (date: string | null) => void;
 
   // Backup, Template & Restore Actions
   exportBackupJSON: () => string;
@@ -214,7 +212,6 @@ export const useAcademicStore = create<AcademicState>()(
       isRightPaneCollapsed: false,
       isLeftPaneCollapsed: false,
       theme: 'dark',
-      inspectedLogDate: null,
 
       addCourse: (course) => {
         const newCourse: Course = {
@@ -504,21 +501,38 @@ export const useAcademicStore = create<AcademicState>()(
       addStudyLog: (log) => {
         const created: StudyLog = {
           ...log,
+          date: toDateKey(log.date),
           id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           createdAt: new Date().toISOString(),
         };
         set((state) => ({
           studyLogs: [created, ...state.studyLogs],
+          selectedCourseFilter:
+            state.selectedCourseFilter !== 'ALL' &&
+            created.courseId !== state.selectedCourseFilter
+              ? 'ALL'
+              : state.selectedCourseFilter,
         }));
         return created;
       },
 
       updateStudyLog: (id, patch) =>
-        set((state) => ({
-          studyLogs: state.studyLogs.map((l) =>
-            l.id === id ? { ...l, ...patch } : l
-          ),
-        })),
+        set((state) => {
+          const normalizedPatch =
+            patch.date !== undefined ? { ...patch, date: toDateKey(patch.date) } : patch;
+          const nextCourseFilter =
+            state.selectedCourseFilter !== 'ALL' &&
+            'courseId' in normalizedPatch &&
+            normalizedPatch.courseId !== state.selectedCourseFilter
+              ? 'ALL'
+              : state.selectedCourseFilter;
+          return {
+            studyLogs: state.studyLogs.map((l) =>
+              l.id === id ? { ...l, ...normalizedPatch } : l
+            ),
+            selectedCourseFilter: nextCourseFilter,
+          };
+        }),
 
       deleteStudyLog: (id) =>
         set((state) => ({
@@ -544,32 +558,11 @@ export const useAcademicStore = create<AcademicState>()(
         })),
 
       toggleAnchorCompleted: (id) =>
-        set((state) => {
-          const target = state.anchorEvents.find((a) => a.id === id);
-          if (!target) return state;
-          const nextCompleted = !target.completed;
-          let nextLogs = state.studyLogs;
-          if (nextCompleted && !state.studyLogs.some((l) => l.refId === id)) {
-            const log: StudyLog = {
-              id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              courseId: target.courseId || undefined,
-              customTopic: !target.courseId ? target.title : undefined,
-              date: getTodayDateKey(),
-              minutes: 45,
-              notes: `Completed ${target.type}: ${target.title}`,
-              type: 'ANCHOR_DONE',
-              refId: id,
-              createdAt: new Date().toISOString(),
-            };
-            nextLogs = [log, ...state.studyLogs];
-          }
-          return {
-            anchorEvents: state.anchorEvents.map((a) =>
-              a.id === id ? { ...a, completed: nextCompleted } : a
-            ),
-            studyLogs: nextLogs,
-          };
-        }),
+        set((state) => ({
+          anchorEvents: state.anchorEvents.map((a) =>
+            a.id === id ? { ...a, completed: !a.completed } : a
+          ),
+        })),
 
       toggleAnchorLock: (id) =>
         set((state) => ({
@@ -603,9 +596,10 @@ export const useAcademicStore = create<AcademicState>()(
 
       addTaskBlock: (task) => {
         const state = get();
+        const normalizedDate = task.scheduledDate ? toDateKey(task.scheduledDate) : null;
         const sameSlotTasks = state.taskBlocks.filter(
           (t) =>
-            t.scheduledDate === task.scheduledDate && t.timeSlot === task.timeSlot
+            t.scheduledDate === normalizedDate && t.timeSlot === task.timeSlot
         );
         const nextOrder =
           sameSlotTasks.length > 0
@@ -613,21 +607,45 @@ export const useAcademicStore = create<AcademicState>()(
             : 0;
         const newTask: TaskBlock = {
           ...task,
+          scheduledDate: normalizedDate,
           id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           order: nextOrder,
         };
         set((prev) => ({
           taskBlocks: [...prev.taskBlocks, newTask],
+          selectedCourseFilter:
+            prev.selectedCourseFilter !== 'ALL' &&
+            newTask.courseId !== prev.selectedCourseFilter
+              ? 'ALL'
+              : prev.selectedCourseFilter,
         }));
         return newTask;
       },
 
       updateTaskBlock: (id, patch) =>
-        set((state) => ({
-          taskBlocks: state.taskBlocks.map((t) =>
-            t.id === id ? { ...t, ...patch } : t
-          ),
-        })),
+        set((state) => {
+          const normalizedPatch =
+            'scheduledDate' in patch
+              ? {
+                  ...patch,
+                  scheduledDate: patch.scheduledDate
+                    ? toDateKey(patch.scheduledDate)
+                    : null,
+                }
+              : patch;
+          const nextCourseFilter =
+            state.selectedCourseFilter !== 'ALL' &&
+            normalizedPatch.courseId !== undefined &&
+            normalizedPatch.courseId !== state.selectedCourseFilter
+              ? 'ALL'
+              : state.selectedCourseFilter;
+          return {
+            taskBlocks: state.taskBlocks.map((t) =>
+              t.id === id ? { ...t, ...normalizedPatch } : t
+            ),
+            selectedCourseFilter: nextCourseFilter,
+          };
+        }),
 
       deleteTaskBlock: (id) =>
         set((state) => ({
@@ -639,32 +657,16 @@ export const useAcademicStore = create<AcademicState>()(
         })),
 
       toggleTaskStatus: (id) =>
-        set((state) => {
-          const target = state.taskBlocks.find((t) => t.id === id);
-          if (!target) return state;
-          const nextStatus: TaskStatus = target.status === 'DONE' ? 'TODO' : 'DONE';
-          let nextLogs = state.studyLogs;
-          if (nextStatus === 'DONE' && !state.studyLogs.some((l) => l.refId === id)) {
-            const log: StudyLog = {
-              id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              courseId: target.courseId || undefined,
-              customTopic: !target.courseId ? target.title : undefined,
-              date: getTodayDateKey(),
-              minutes: target.estimatedMinutes || 30,
-              notes: `Completed task: ${target.title}`,
-              type: 'TASK_DONE',
-              refId: id,
-              createdAt: new Date().toISOString(),
-            };
-            nextLogs = [log, ...state.studyLogs];
-          }
-          return {
-            taskBlocks: state.taskBlocks.map((t) =>
-              t.id === id ? { ...t, status: nextStatus } : t
-            ),
-            studyLogs: nextLogs,
-          };
-        }),
+        set((state) => ({
+          taskBlocks: state.taskBlocks.map((t) =>
+            t.id === id
+              ? {
+                  ...t,
+                  status: (t.status === 'DONE' ? 'TODO' : 'DONE') as TaskStatus,
+                }
+              : t
+          ),
+        })),
 
       toggleTaskLock: (id) =>
         set((state) => ({
@@ -886,8 +888,6 @@ export const useAcademicStore = create<AcademicState>()(
       toggleTheme: () =>
         set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
 
-      setInspectedLogDate: (date) => set({ inspectedLogDate: date }),
-
       exportBackupJSON: () => {
         const state = get();
         const payload: AcademicBackupPayload = {
@@ -995,6 +995,26 @@ export const useAcademicStore = create<AcademicState>()(
     }),
     {
       name: 'kronos-notion-v3',
+      partialize: (state) => ({
+        courses: state.courses,
+        anchorEvents: state.anchorEvents,
+        taskBlocks: state.taskBlocks,
+        srCards: state.srCards,
+        classSchedules: state.classSchedules,
+        studyLogs: state.studyLogs,
+        notes: state.notes,
+        dailyCapacityMinutes: state.dailyCapacityMinutes,
+        rippleMode: state.rippleMode,
+        appMode: state.appMode,
+        selectedNoteId: state.selectedNoteId,
+        workspaceView: state.workspaceView,
+        timelineStartDate: state.timelineStartDate,
+        calendarMonthDate: state.calendarMonthDate,
+        selectedCalendarDate: state.selectedCalendarDate,
+        isRightPaneCollapsed: state.isRightPaneCollapsed,
+        isLeftPaneCollapsed: state.isLeftPaneCollapsed,
+        theme: state.theme,
+      }),
     }
   )
 );
