@@ -3,16 +3,23 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
+<<<<<<< HEAD
   BookOpen,
   CalendarClock,
   Check,
+=======
+  CalendarClock,
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Lock,
   Pencil,
+<<<<<<< HEAD
   Plus,
   ScrollText,
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   Sparkles,
   Target,
   Trash2,
@@ -20,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAcademicStore } from '../store/useAcademicStore';
+<<<<<<< HEAD
 import {
   AnchorEvent,
   ClassSchedule,
@@ -28,6 +36,9 @@ import {
   TaskBlock,
   TimeSlot,
 } from '../types/academic';
+=======
+import { AnchorEvent, ClassSchedule, Course, TaskBlock, TimeSlot } from '../types/academic';
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 import {
   formatMonthYear,
   getRollingDays,
@@ -51,8 +62,11 @@ interface CenterPaneTimelineProps {
   onEditAnchor: (anchor: AnchorEvent) => void;
   onEditClass: (cls: ClassSchedule) => void;
   onOpenNewTask: () => void;
+<<<<<<< HEAD
   onOpenStudyLogAt: (dateStr: string, defaultCourseId?: string) => void;
   onEditStudyLog: (log: StudyLog) => void;
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 }
 
 const SLOTS: { slot: TimeSlot; label: string }[] = [
@@ -68,6 +82,7 @@ const formatColumnDate = (dateStr: string) => {
   return `${wd} ${d.getDate()} ${mo}`;
 };
 
+<<<<<<< HEAD
 const formatCompactMinutes = (minutes: number): string => {
   if (minutes <= 0) return '0m';
   if (minutes < 60) return `${minutes}m`;
@@ -75,6 +90,8 @@ const formatCompactMinutes = (minutes: number): string => {
   return `${Number.isInteger(h) ? h : h.toFixed(1)}h`;
 };
 
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 /* ---------------------------------------------------------------------------
  * Inline "+ Add task" — dashed button that turns into an input
  * ------------------------------------------------------------------------- */
@@ -304,6 +321,7 @@ const DraggableAnchorCard: React.FC<{
 };
 
 /* ---------------------------------------------------------------------------
+<<<<<<< HEAD
  * Draggable Activity / Study Log card & per-day Activity drawer
  * ------------------------------------------------------------------------- */
 const DraggableStudyLogCard: React.FC<{
@@ -610,6 +628,8 @@ const DayActivitySection: React.FC<DayActivitySectionProps> = ({
 };
 
 /* ---------------------------------------------------------------------------
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
  * Center pane
  * ------------------------------------------------------------------------- */
 export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
@@ -618,14 +638,20 @@ export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
   onEditAnchor,
   onEditClass,
   onOpenNewTask,
+<<<<<<< HEAD
   onOpenStudyLogAt,
   onEditStudyLog,
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 }) => {
   const courses = useAcademicStore((s) => s.courses);
   const anchorEvents = useAcademicStore((s) => s.anchorEvents);
   const taskBlocks = useAcademicStore((s) => s.taskBlocks);
   const classSchedules = useAcademicStore((s) => s.classSchedules);
+<<<<<<< HEAD
   const studyLogs = useAcademicStore((s) => s.studyLogs);
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   const workspaceView = useAcademicStore((s) => s.workspaceView);
   const setWorkspaceView = useAcademicStore((s) => s.setWorkspaceView);
   const dailyCapacityMinutes = useAcademicStore((s) => s.dailyCapacityMinutes);
@@ -638,8 +664,11 @@ export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
   const jumpToToday = useAcademicStore((s) => s.jumpToToday);
   const shiftDayColumn = useAcademicStore((s) => s.shiftDayColumn);
   const addTaskBlock = useAcademicStore((s) => s.addTaskBlock);
+<<<<<<< HEAD
   const addStudyLog = useAcademicStore((s) => s.addStudyLog);
   const deleteStudyLog = useAcademicStore((s) => s.deleteStudyLog);
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   const moveTaskBlock = useAcademicStore((s) => s.moveTaskBlock);
   const toggleClassLock = useAcademicStore((s) => s.toggleClassLock);
   const toggleAnchorLock = useAcademicStore((s) => s.toggleAnchorLock);
@@ -647,12 +676,16 @@ export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
   const dismissRippleLog = useAcademicStore((s) => s.dismissRippleLog);
 
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+<<<<<<< HEAD
   const [activityCollapsed, setActivityCollapsed] = useState<Record<string, boolean>>({});
   const [collapseAllActivity, setCollapseAllActivity] = useState(false);
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   const [advisorDismissed, setAdvisorDismissed] = useState(false);
 
   const todayKey = getTodayDateKey();
   const days = getRollingDays(timelineStartDate, 7);
+<<<<<<< HEAD
   const daysSet = new Set(days);
 
   const weekLoggedMinutes = studyLogs.reduce((sum, l) => {
@@ -669,6 +702,8 @@ export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
     setCollapseAllActivity((prev) => !prev);
     setActivityCollapsed({});
   };
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 
   const { advisories } = analyzePredictiveLoad({
     todayKey,
@@ -721,6 +756,7 @@ export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
               </button>
             ))}
           </div>
+<<<<<<< HEAD
           {workspaceView === 'BOARD' && (
             <button
               type="button"
@@ -742,6 +778,8 @@ export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
                 : 'activity'}
             </button>
           )}
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
         </div>
 
         {workspaceView !== 'TABLE' && (
@@ -838,12 +876,15 @@ export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
               const dayClasses = getClassesForDate(dateStr, classSchedules).filter(
                 (cls) => selectedCourseFilter === 'ALL' || cls.courseId === selectedCourseFilter
               );
+<<<<<<< HEAD
               const dayLogs = studyLogs.filter(
                 (l) =>
                   toDateKey(l.date) === dateStr &&
                   (selectedCourseFilter === 'ALL' || l.courseId === selectedCourseFilter)
               );
               const loggedMinutes = dayLogs.reduce((acc, l) => acc + l.minutes, 0);
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
               const classMinutes = dayClasses.reduce(
                 (acc, cls) => acc + getClassDurationMinutes(cls),
                 0
@@ -882,9 +923,12 @@ export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
                       {classMinutes > 0 && (
                         <span className="text-subtle"> · +{formatHours(classMinutes)} cls</span>
                       )}
+<<<<<<< HEAD
                       {loggedMinutes > 0 && (
                         <span className="text-info"> · {formatCompactMinutes(loggedMinutes)} log</span>
                       )}
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
                       {diag.isOverCapacity && <span className="text-danger"> · +{diag.overageMinutes}m</span>}
                     </div>
 
@@ -921,7 +965,11 @@ export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
                   </div>
 
                   {/* Swimlanes */}
+<<<<<<< HEAD
                   <div className="flex-1 min-h-0 overflow-y-auto">
+=======
+                  <div className="flex-1 overflow-y-auto">
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
                     {SLOTS.map(({ slot, label }) => {
                       const key = `${dateStr}:${slot}`;
                       return (
@@ -946,6 +994,7 @@ export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
                       );
                     })}
                   </div>
+<<<<<<< HEAD
 
                   {/* Integrated Activity / Study Logs for this day */}
                   <DayActivitySection
@@ -978,6 +1027,8 @@ export const CenterPaneTimeline: React.FC<CenterPaneTimelineProps> = ({
                     }
                     onQuickCreate={addStudyLog}
                   />
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
                 </section>
               );
             })}

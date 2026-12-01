@@ -20,6 +20,10 @@ import { useAcademicStore } from '../store/useAcademicStore';
 import { diffDays, getTodayDateKey } from '../utils/dateUtils';
 import { evaluateDayDiagnostics } from '../engines/rippleEngine';
 import { formatHours } from './ui';
+<<<<<<< HEAD
+=======
+import { CloudSyncControl } from './CloudSyncControl';
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 
 interface TopBarProps {
   onOpenNewTask: () => void;
@@ -254,6 +258,10 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button onClick={() => fileInputRef.current?.click()} className="icon-btn" title="Import JSON">
           <Upload className="w-4 h-4" />
         </button>
+<<<<<<< HEAD
+=======
+        <CloudSyncControl />
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 
         <button
           onClick={() => setRightPaneCollapsed(!isRightPaneCollapsed)}

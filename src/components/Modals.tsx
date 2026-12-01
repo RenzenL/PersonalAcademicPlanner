@@ -5,13 +5,20 @@ import {
   ClassSchedule,
   Course,
   SpacedRepetitionCard,
+<<<<<<< HEAD
   StudyLog,
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   TaskBlock,
   TaskStatus,
   TimeSlot,
 } from '../types/academic';
 import { useAcademicStore } from '../store/useAcademicStore';
+<<<<<<< HEAD
 import { getTodayDateKey, toDateKey } from '../utils/dateUtils';
+=======
+import { getTodayDateKey } from '../utils/dateUtils';
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 import { BookOpen, CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Checkbox, Dot, ModalShell } from './ui';
 
@@ -1318,23 +1325,34 @@ export const ClassScheduleModal: React.FC<ClassScheduleModalProps> = ({
  * ========================================================================== */
 interface StudyLogModalProps {
   isOpen: boolean;
+<<<<<<< HEAD
   editingLog?: StudyLog | null;
   defaultCourseId?: string;
   defaultDate?: string;
+=======
+  defaultCourseId?: string;
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   onClose: () => void;
 }
 
 export const StudyLogModal: React.FC<StudyLogModalProps> = ({
   isOpen,
+<<<<<<< HEAD
   editingLog = null,
   defaultCourseId,
   defaultDate,
+=======
+  defaultCourseId,
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   onClose,
 }) => {
   const courses = useAcademicStore((s) => s.courses);
   const addStudyLog = useAcademicStore((s) => s.addStudyLog);
+<<<<<<< HEAD
   const updateStudyLog = useAcademicStore((s) => s.updateStudyLog);
   const deleteStudyLog = useAcademicStore((s) => s.deleteStudyLog);
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 
   const [mode, setMode] = useState<'COURSE' | 'OUTSIDE'>('OUTSIDE');
   const [courseId, setCourseId] = useState('');
@@ -1344,6 +1362,7 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
+<<<<<<< HEAD
     if (editingLog) {
       const hasCourse = Boolean(
         editingLog.courseId && courses.some((c) => c.id === editingLog.courseId)
@@ -1357,6 +1376,8 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
       return;
     }
 
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
     if (defaultCourseId) {
       setMode('COURSE');
       setCourseId(defaultCourseId);
@@ -1368,10 +1389,17 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
       setCourseId(courses[0]?.id || '');
     }
     setCustomTopic('');
+<<<<<<< HEAD
     setDate(defaultDate ? toDateKey(defaultDate) : getTodayDateKey());
     setMinutes(45);
     setNotes('');
   }, [isOpen, editingLog, defaultCourseId, defaultDate, courses]);
+=======
+    setDate(getTodayDateKey());
+    setMinutes(45);
+    setNotes('');
+  }, [isOpen, defaultCourseId, courses]);
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 
   if (!isOpen) return null;
 
@@ -1380,12 +1408,17 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
     if (mode === 'OUTSIDE' && !customTopic.trim()) return;
     if (mode === 'COURSE' && !courseId) return;
 
+<<<<<<< HEAD
     const payload = {
+=======
+    addStudyLog({
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
       courseId: mode === 'COURSE' ? courseId : undefined,
       customTopic: mode === 'OUTSIDE' ? customTopic.trim() : undefined,
       date,
       minutes: Number(minutes) || 30,
       notes: notes.trim() || undefined,
+<<<<<<< HEAD
     };
 
     if (editingLog) {
@@ -1396,12 +1429,19 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
         type: 'STUDY',
       });
     }
+=======
+    });
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
     onClose();
   };
 
   return (
     <ModalShell
+<<<<<<< HEAD
       title={editingLog ? 'Edit Activity Log' : 'Log Study Session'}
+=======
+      title="Log Study Session"
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
       subtitle="Record study for a registered course or any topic outside your curriculum"
       width="max-w-md"
       onClose={onClose}
@@ -1493,6 +1533,7 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
           />
         </div>
 
+<<<<<<< HEAD
         <div className="pt-3 border-t border-line flex items-center justify-between">
           {editingLog ? (
             <button
@@ -1517,6 +1558,15 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({
               {editingLog ? 'Save Changes' : 'Save Study Log'}
             </button>
           </div>
+=======
+        <div className="pt-3 border-t border-line flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="btn-soft">
+            Cancel
+          </button>
+          <button type="submit" className="btn-solid">
+            Save Study Log
+          </button>
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
         </div>
       </form>
     </ModalShell>

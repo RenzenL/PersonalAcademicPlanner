@@ -21,7 +21,10 @@ import {
   AnchorEvent,
   ClassSchedule,
   Course,
+<<<<<<< HEAD
   StudyLog,
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   TaskBlock,
   TimeSlot,
 } from './types/academic';
@@ -77,7 +80,10 @@ export function App() {
   const anchorEvents = useAcademicStore((s) => s.anchorEvents);
   const taskBlocks = useAcademicStore((s) => s.taskBlocks);
   const classSchedules = useAcademicStore((s) => s.classSchedules);
+<<<<<<< HEAD
   const studyLogs = useAcademicStore((s) => s.studyLogs);
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   const appMode = useAcademicStore((s) => s.appMode);
   const theme = useAcademicStore((s) => s.theme);
   const isLeftPaneCollapsed = useAcademicStore((s) => s.isLeftPaneCollapsed);
@@ -86,8 +92,11 @@ export function App() {
   const moveClassInstance = useAcademicStore((s) => s.moveClassInstance);
   const deleteClassInstance = useAcademicStore((s) => s.deleteClassInstance);
   const deleteAnchorEvent = useAcademicStore((s) => s.deleteAnchorEvent);
+<<<<<<< HEAD
   const updateStudyLog = useAcademicStore((s) => s.updateStudyLog);
   const deleteStudyLog = useAcademicStore((s) => s.deleteStudyLog);
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   const toggleTaskStatus = useAcademicStore((s) => s.toggleTaskStatus);
   const toggleTaskBuffer = useAcademicStore((s) => s.toggleTaskBuffer);
   const toggleTaskLock = useAcademicStore((s) => s.toggleTaskLock);
@@ -117,6 +126,7 @@ export function App() {
   const [editingClass, setEditingClass] = useState<ClassSchedule | null>(null);
 
   const [isStudyLogModalOpen, setIsStudyLogModalOpen] = useState(false);
+<<<<<<< HEAD
   const [editingStudyLog, setEditingStudyLog] = useState<StudyLog | null>(null);
   const [defaultStudyCourseId, setDefaultStudyCourseId] = useState<string | undefined>(
     undefined
@@ -136,6 +146,11 @@ export function App() {
     setDefaultStudyDate(log.date);
     setIsStudyLogModalOpen(true);
   };
+=======
+  const [defaultStudyCourseId, setDefaultStudyCourseId] = useState<string | undefined>(
+    undefined
+  );
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
@@ -185,7 +200,12 @@ export function App() {
         setIsCourseModalOpen(true);
       } else if (key === 'l') {
         e.preventDefault();
+<<<<<<< HEAD
         openNewStudyLogModal();
+=======
+        setDefaultStudyCourseId(undefined);
+        setIsStudyLogModalOpen(true);
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
       }
     };
 
@@ -226,11 +246,15 @@ export function App() {
       }
       const parts = cleanOverId.split(':');
       const targetDate = parts[1];
+<<<<<<< HEAD
       const rawSlot = parts[2];
       const targetSlot: TimeSlot =
         rawSlot === 'MORNING' || rawSlot === 'AFTERNOON' || rawSlot === 'EVENING'
           ? rawSlot
           : 'EVENING';
+=======
+      const targetSlot = (parts[2] as TimeSlot) || 'MORNING';
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
       return { targetDate, targetSlot };
     }
 
@@ -268,6 +292,7 @@ export function App() {
     const overId = String(over.id);
     if (dragId === overId || overId === 'container:TRASH') return;
 
+<<<<<<< HEAD
     // Only live-preview move for TaskBlocks (anchors, classes & logs move on drop)
     if (
       dragId.startsWith('anchor:') ||
@@ -276,6 +301,10 @@ export function App() {
     ) {
       return;
     }
+=======
+    // Only live-preview move for TaskBlocks (anchors & classes move on drop)
+    if (dragId.startsWith('anchor:') || dragId.startsWith('class:')) return;
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 
     const movingTask = taskBlocks.find((t) => t.id === dragId);
     if (!movingTask || movingTask.isLocked) return;
@@ -312,8 +341,11 @@ export function App() {
           const origDate = rest.slice(lastColon + 1);
           deleteClassInstance(classId, origDate);
         }
+<<<<<<< HEAD
       } else if (dragId.startsWith('log:')) {
         deleteStudyLog(dragId.slice('log:'.length));
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
       } else {
         deleteTaskBlock(dragId);
       }
@@ -340,20 +372,27 @@ export function App() {
       return;
     }
 
+<<<<<<< HEAD
     if (dragId.startsWith('log:')) {
       const logId = dragId.slice('log:'.length);
       updateStudyLog(logId, { date: dest.targetDate });
       return;
     }
 
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
     moveTaskBlock(dragId, dest.targetDate, dest.targetSlot, dest.targetIndex);
   };
 
   const activeDragTask =
+<<<<<<< HEAD
     activeDragId &&
     !activeDragId.startsWith('anchor:') &&
     !activeDragId.startsWith('class:') &&
     !activeDragId.startsWith('log:')
+=======
+    activeDragId && !activeDragId.startsWith('anchor:') && !activeDragId.startsWith('class:')
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
       ? taskBlocks.find((t) => t.id === activeDragId) || null
       : null;
 
@@ -371,11 +410,14 @@ export function App() {
     return classSchedules.find((c) => c.id === classId) || null;
   })();
 
+<<<<<<< HEAD
   const activeDragLog =
     activeDragId && activeDragId.startsWith('log:')
       ? studyLogs.find((l) => l.id === activeDragId.slice('log:'.length)) || null
       : null;
 
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
   return (
     <div className="h-screen w-screen flex flex-col bg-app text-fg overflow-hidden">
       {/* Top Bar */}
@@ -398,7 +440,14 @@ export function App() {
           setEditingClass(null);
           setIsClassModalOpen(true);
         }}
+<<<<<<< HEAD
         onOpenNewStudyLog={() => openNewStudyLogModal()}
+=======
+        onOpenNewStudyLog={() => {
+          setDefaultStudyCourseId(undefined);
+          setIsStudyLogModalOpen(true);
+        }}
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
       />
 
@@ -450,9 +499,16 @@ export function App() {
                   setEditingClass(cls);
                   setIsClassModalOpen(true);
                 }}
+<<<<<<< HEAD
                 onOpenNewStudyLog={(courseId, dateStr) =>
                   openNewStudyLogModal(courseId, dateStr)
                 }
+=======
+                onOpenNewStudyLog={(courseId) => {
+                  setDefaultStudyCourseId(courseId);
+                  setIsStudyLogModalOpen(true);
+                }}
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
               />
             )}
 
@@ -482,15 +538,25 @@ export function App() {
                 setDefaultTaskSlot('MORNING');
                 setIsTaskModalOpen(true);
               }}
+<<<<<<< HEAD
               onOpenStudyLogAt={(dateStr, courseId) =>
                 openNewStudyLogModal(courseId, dateStr)
               }
               onEditStudyLog={openEditStudyLogModal}
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
             />
 
             {/* Right Sidebar: Subjects Studied (Ranked) & Upcoming / Auto-Backlog */}
             <RightPaneSRQueue
+<<<<<<< HEAD
               onOpenNewStudyLog={(courseId) => openNewStudyLogModal(courseId)}
+=======
+              onOpenNewStudyLog={(courseId) => {
+                setDefaultStudyCourseId(courseId);
+                setIsStudyLogModalOpen(true);
+              }}
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
               onEditAnchor={(anchor) => {
                 setEditingAnchor(anchor);
                 setIsAnchorModalOpen(true);
@@ -539,6 +605,7 @@ export function App() {
                 </span>
                 <span className="text-xs font-medium text-fg">{activeDragClass.title}</span>
               </div>
+<<<<<<< HEAD
             ) : activeDragLog ? (
               <div className="w-[240px] opacity-95 shadow-2xl pointer-events-none card px-3 py-2 border-line-strong">
                 <span className="font-mono text-[10px] text-info mr-1.5">
@@ -550,6 +617,8 @@ export function App() {
                     'Activity'}
                 </span>
               </div>
+=======
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
             ) : null}
           </DragOverlay>
         </DndContext>
@@ -586,6 +655,7 @@ export function App() {
 
       <StudyLogModal
         isOpen={isStudyLogModalOpen}
+<<<<<<< HEAD
         editingLog={editingStudyLog}
         defaultCourseId={defaultStudyCourseId}
         defaultDate={defaultStudyDate}
@@ -593,6 +663,10 @@ export function App() {
           setIsStudyLogModalOpen(false);
           setEditingStudyLog(null);
         }}
+=======
+        defaultCourseId={defaultStudyCourseId}
+        onClose={() => setIsStudyLogModalOpen(false)}
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
       />
 
       <CommandPalette
@@ -616,7 +690,14 @@ export function App() {
           setEditingClass(null);
           setIsClassModalOpen(true);
         }}
+<<<<<<< HEAD
         onOpenNewStudyLog={() => openNewStudyLogModal()}
+=======
+        onOpenNewStudyLog={() => {
+          setDefaultStudyCourseId(undefined);
+          setIsStudyLogModalOpen(true);
+        }}
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
         onEditTask={(task) => {
           setEditingTask(task);
           setIsTaskModalOpen(true);

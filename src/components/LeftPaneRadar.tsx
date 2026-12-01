@@ -35,7 +35,11 @@ interface LeftPaneRadarProps {
   onOpenNewAnchor: () => void;
   onOpenNewClass: () => void;
   onEditClass: (cls: ClassSchedule) => void;
+<<<<<<< HEAD
   onOpenNewStudyLog: (defaultCourseId?: string, defaultDate?: string) => void;
+=======
+  onOpenNewStudyLog: (defaultCourseId?: string) => void;
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
 }
 
 const MINI_WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -286,7 +290,11 @@ export const LeftPaneRadar: React.FC<LeftPaneRadarProps> = ({
               </span>
               <div className="flex items-center gap-1">
                 <button
+<<<<<<< HEAD
                   onClick={() => onOpenNewStudyLog(undefined, inspectedLogDate)}
+=======
+                  onClick={() => onOpenNewStudyLog()}
+>>>>>>> 5313810058e37b4d78ee1b361fda6f3a2fd5513b
                   className="font-mono text-[10px] text-info hover:underline"
                 >
                   + Add
